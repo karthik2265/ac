@@ -1,7 +1,7 @@
 / Reads USER_CODE and TEST_CASES_JSON from env vars, runs the user's f
 / against each test case, prints a JSON verdict array to stdout, then exits.
 
-usersCode:  getenv `USER_CODE
+usersCode: getenv `USER_CODE
 casesJson: getenv `TEST_CASES_JSON
 testCases: .j.k casesJson
 
@@ -10,7 +10,6 @@ testCases: .j.k casesJson
 safeEval:{.[{(1b; value x)}; enlist x; {(0b; x)}]}
 
 runCase:{[tc]
-  / Evaluate the input q expression
   inpR: safeEval tc`input;
   if[not first inpR; :`passed`error!(0b; "input eval error: ", last inpR)];
   inp: last inpR;
@@ -24,12 +23,14 @@ runCase:{[tc]
   $[first res;
     [actual: last res;
      `passed`actual`expected!(actual ~ expVal; .j.j actual; .j.j expVal)];
-    `passed`error!(0b; last res)
+    `passed`error!(0b; "runtime error: '", (last res), "'")
   ]}
 
-/ Load user's function definition (defines f in global scope).
-/ Errors here surface as 'f undefined on each test case — no special handling needed.
-.[value; enlist usersCode; {-2 "load error: ", x}];
+/ Load user's function definition — if it fails, fail all test cases with a compile error.
+loadR: safeEval usersCode;
+if[not first loadR;
+  -1 .j.j ({`passed`error!(0b; "compile error: '", (last loadR), "'")} each testCases);
+  exit 0];
 
 / Run all test cases and emit JSON verdict array to stdout
 -1 .j.j runCase each testCases;

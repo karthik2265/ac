@@ -16,7 +16,9 @@ const difficultyClass: Record<string, string> = {
 
 function VerdictRow({ verdict, index }: { verdict: Verdict; index: number }) {
   const passed = verdict.passed
-  const base = `rounded px-3 py-2 text-sm ${passed ? 'bg-green-50 border border-green-200 text-green-900' : 'bg-red-50 border border-red-200 text-red-900'}`
+  const base = passed
+    ? 'rounded px-3 py-2 text-sm bg-green-50 border border-green-200 text-green-900 dark:bg-green-950/40 dark:border-green-800 dark:text-green-300'
+    : 'rounded px-3 py-2 text-sm bg-red-50 border border-red-200 text-red-900 dark:bg-red-950/40 dark:border-red-800 dark:text-red-300'
 
   return (
     <div className={base}>
@@ -26,24 +28,24 @@ function VerdictRow({ verdict, index }: { verdict: Verdict; index: number }) {
         {verdict.hidden && passed && <span className="text-xs font-normal opacity-70">hidden</span>}
       </div>
 
-      {passed && verdict.hidden && (
+      {verdict.hidden && passed && (
         <p className="mt-1 text-xs opacity-70">Hidden test passed</p>
       )}
 
-      {passed && !verdict.hidden && verdict.expected !== undefined && (
-        <div className="mt-1 text-xs opacity-80">
-          <span className="font-mono">expected: {verdict.expected}</span>
-        </div>
-      )}
-
-      {!passed && verdict.error && (
-        <p className="mt-1 text-xs font-mono break-all">{verdict.error}</p>
-      )}
-
-      {!passed && !verdict.error && (
-        <div className="mt-1 text-xs font-mono space-y-0.5">
-          {verdict.actual   !== undefined && <div>actual:   {verdict.actual}</div>}
-          {verdict.expected !== undefined && <div>expected: {verdict.expected}</div>}
+      {!verdict.hidden && (
+        <div className="mt-1 text-xs font-mono space-y-1">
+          {verdict.input !== undefined && (
+            <div className="overflow-x-auto"><code className="opacity-70">input:&nbsp;&nbsp;&nbsp; {verdict.input}</code></div>
+          )}
+          {verdict.error !== undefined && (
+            <div className="overflow-x-auto"><code className="break-all">{verdict.error}</code></div>
+          )}
+          {verdict.actual !== undefined && (
+            <div className="overflow-x-auto"><code>actual:&nbsp;&nbsp; {verdict.actual}</code></div>
+          )}
+          {verdict.expected !== undefined && (
+            <div className="overflow-x-auto"><code>expected: {verdict.expected}</code></div>
+          )}
         </div>
       )}
     </div>

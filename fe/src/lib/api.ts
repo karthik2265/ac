@@ -31,6 +31,7 @@ export interface Challenge {
 export interface Verdict {
   passed: boolean
   hidden?: true
+  input?: string
   actual?: string
   expected?: string
   error?: string

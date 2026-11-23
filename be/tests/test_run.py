@@ -46,7 +46,8 @@ def test_runtime_error():
         {"passed": False, "error": "runtime error: 'type'"},
     ])
     assert r.status_code == 200
-    assert all("error" in v for v in r.json())
+    visible = [v for v in r.json() if not v.get("hidden")]
+    assert all("error" in v for v in visible)
 
 
 def test_hidden_pass_masked():
@@ -73,9 +74,12 @@ def test_hidden_fail_revealed():
     ])
     assert r.status_code == 200
     verdicts = r.json()
-    hidden_failed = [v for v in verdicts if not v["passed"]]
-    assert len(hidden_failed) == 2
-    assert all("actual" in v and "expected" in v for v in hidden_failed)
+    # First hidden failure is revealed (no hidden flag, has actual/expected)
+    # Second hidden failure is masked (hidden flag, no actual/expected)
+    revealed = [v for v in verdicts if not v["passed"] and not v.get("hidden") and "actual" in v]
+    masked   = [v for v in verdicts if not v["passed"] and v.get("hidden")]
+    assert len(revealed) == 1
+    assert len(masked) == 1
 
 
 def test_404_nonexistent():

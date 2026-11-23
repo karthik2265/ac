@@ -39,6 +39,7 @@ def run_submission(challenge: Challenge, code: str) -> list[dict]:
                     containers=[client.V1Container(
                         name="runner",
                         image=settings.runner_image,
+                        image_pull_policy="IfNotPresent",
                         env=[
                             client.V1EnvVar(name="USER_CODE",        value=code),
                             client.V1EnvVar(name="TEST_CASES_JSON",  value=test_cases_json),

@@ -22,14 +22,14 @@ runCase:{[tc]
 
   $[first res;
     [actual: last res;
-     `passed`actual`expected!(actual ~ expVal; .j.j actual; .j.j expVal)];
-    `passed`error!(0b; "runtime error: '", (last res), "'")
+     `passed`input`actual`expected!(actual ~ expVal; .j.j inp; .j.j actual; .j.j expVal)];
+    `passed`input`error!(0b; .j.j inp; "runtime error: '", (last res), "'")
   ]}
 
 / Load user's function definition — if it fails, fail all test cases with a compile error.
 loadR: safeEval usersCode;
 if[not first loadR;
-  -1 .j.j ({`passed`error!(0b; "compile error: '", (last loadR), "'")} each testCases);
+  -1 .j.j ({`passed`input`error!(0b; x`input; "compile error: '", (last loadR), "'")} each testCases);
   exit 0];
 
 / Run all test cases and emit JSON verdict array to stdout

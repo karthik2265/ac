@@ -25,11 +25,15 @@ function VerdictRow({ verdict, index }: { verdict: Verdict; index: number }) {
       <div className="flex items-center gap-2 font-medium">
         <span>{passed ? '✓' : '✗'}</span>
         <span>Test {index + 1}</span>
-        {verdict.hidden && passed && <span className="text-xs font-normal opacity-70">hidden</span>}
+        {verdict.hidden && <span className="text-xs font-normal opacity-70">hidden</span>}
       </div>
 
       {verdict.hidden && passed && (
         <p className="mt-1 text-xs opacity-70">Hidden test passed</p>
+      )}
+
+      {verdict.hidden && !passed && !verdict.input && (
+        <p className="mt-1 text-xs opacity-70">Hidden test failed</p>
       )}
 
       {!verdict.hidden && (

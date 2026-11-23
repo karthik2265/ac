@@ -24,11 +24,11 @@ def run_challenge(challenge_id: str, body: RunRequest):
     hidden_failure_shown = False
     for raw, tc in zip(raw_verdicts, challenge.test_cases):
         if not tc.hidden:
-            verdicts.append({**raw, "input": tc.input})
+            verdicts.append(raw)
         elif raw.get("passed"):
             verdicts.append({"passed": True, "hidden": True})
         elif not hidden_failure_shown:
-            verdicts.append({**raw, "input": tc.input})
+            verdicts.append(raw)
             hidden_failure_shown = True
         else:
             verdicts.append({"passed": False, "hidden": True})

@@ -6,4 +6,11 @@ dependencies = [
     "fastapi==0.115.5",
     "uvicorn[standard]==0.32.1",
     "pydantic-settings==2.6.1",
+    "kubernetes>=37.0.3",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=9.2.0",
 ]

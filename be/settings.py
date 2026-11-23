@@ -6,7 +6,7 @@ class Settings(BaseSettings):
     runner_image: str = "ac-runner:latest"
     k8s_namespace: str = "default"
 
-    model_config = {"env_file": ".env"}
+    model_config = {"env_file": ".env", "extra": "ignore"}
 
 
 settings = Settings()

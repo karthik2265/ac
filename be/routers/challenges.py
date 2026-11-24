@@ -1,39 +1,68 @@
-import json
-from pathlib import Path
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
-from fastapi import APIRouter, HTTPException
-
-from models import Challenge, ChallengeSummary
+from db.models import Challenge as ChallengeModel
+from db.session import get_db
 
 router = APIRouter(prefix="/api/challenges", tags=["challenges"])
 
-_CHALLENGES_DIR = Path(__file__).parent.parent / "challenges"
+
+class TestCaseOut(BaseModel):
+    input: str
+    expected: str
+    hidden: bool
 
 
-def _load() -> dict[str, Challenge]:
-    result = {}
-    for path in sorted(_CHALLENGES_DIR.glob("*.json")):
-        data = json.loads(path.read_text())
-        result[data["id"]] = Challenge(**data)
-    return result
+class ChallengeOut(BaseModel):
+    slug: str
+    title: str
+    difficulty: str
+    description: str
+    starter_code: str
+    test_cases: list[TestCaseOut]
 
 
-_challenges: dict[str, Challenge] = _load()
+class ChallengeSummaryOut(BaseModel):
+    slug: str
+    title: str
+    difficulty: str
 
 
-@router.get("", response_model=list[ChallengeSummary])
-def list_challenges():
+@router.get("", response_model=list[ChallengeSummaryOut])
+async def list_challenges(db: AsyncSession = Depends(get_db)):
+    result = await db.execute(
+        select(ChallengeModel).order_by(ChallengeModel.order_number)
+    )
     return [
-        ChallengeSummary(id=c.id, title=c.title, difficulty=c.difficulty)
-        for c in _challenges.values()
+        ChallengeSummaryOut(slug=c.slug, title=c.title, difficulty=c.difficulty)
+        for c in result.scalars()
     ]
 
 
-@router.get("/{challenge_id}", response_model=Challenge)
-def get_challenge(challenge_id: str):
-    challenge = _challenges.get(challenge_id)
+@router.get("/{slug}", response_model=ChallengeOut)
+async def get_challenge(slug: str, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(
+        select(ChallengeModel)
+        .where(ChallengeModel.slug == slug)
+        .options(selectinload(ChallengeModel.test_cases))
+    )
+    challenge = result.scalar_one_or_none()
     if challenge is None:
         raise HTTPException(status_code=404, detail="Challenge not found")
-    return challenge.model_copy(
-        update={"test_cases": [tc for tc in challenge.test_cases if not tc.hidden]}
+
+    visible_tcs = [
+        TestCaseOut(input=tc.input, expected=tc.expected, hidden=tc.hidden)
+        for tc in challenge.test_cases
+        if not tc.hidden
+    ]
+    return ChallengeOut(
+        slug=challenge.slug,
+        title=challenge.title,
+        difficulty=challenge.difficulty,
+        description=challenge.description,
+        starter_code=challenge.starter_code,
+        test_cases=visible_tcs,
     )

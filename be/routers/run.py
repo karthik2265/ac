@@ -1,8 +1,12 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
+from db.models import Challenge as ChallengeModel
+from db.session import get_db
 from executor import run_submission
-from routers.challenges import _challenges
 
 router = APIRouter(prefix="/api/challenges", tags=["run"])
 
@@ -11,15 +15,19 @@ class RunRequest(BaseModel):
     code: str
 
 
-@router.post("/{challenge_id}/run")
-def run_challenge(challenge_id: str, body: RunRequest):
-    challenge = _challenges.get(challenge_id)
+@router.post("/{slug}/run")
+async def run_challenge(slug: str, body: RunRequest, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(
+        select(ChallengeModel)
+        .where(ChallengeModel.slug == slug)
+        .options(selectinload(ChallengeModel.test_cases))
+    )
+    challenge = result.scalar_one_or_none()
     if challenge is None:
         raise HTTPException(status_code=404, detail="Challenge not found")
 
     raw_verdicts = run_submission(challenge, body.code)
 
-    # Mask hidden test cases that passed — don't expose input/expected
     verdicts = []
     hidden_failure_shown = False
     for raw, tc in zip(raw_verdicts, challenge.test_cases):

@@ -5,7 +5,6 @@ import uuid
 from kubernetes import client, config
 from kubernetes.client.rest import ApiException
 
-from models import Challenge
 from settings import settings
 
 
@@ -17,7 +16,7 @@ def _k8s_clients() -> tuple[client.BatchV1Api, client.CoreV1Api]:
     return client.BatchV1Api(), client.CoreV1Api()
 
 
-def run_submission(challenge: Challenge, code: str) -> list[dict]:
+def run_submission(challenge, code: str) -> list[dict]:
     batch, core = _k8s_clients()
 
     job_name = f"ac-runner-{uuid.uuid4().hex[:12]}"

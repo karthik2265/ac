@@ -1,13 +1,13 @@
 const BASE = '/api'
 
-export const listChallenges = (): Promise<{ id: string; title: string; difficulty: string }[]> =>
+export const listChallenges = (): Promise<{ slug: string; title: string; difficulty: string }[]> =>
   fetch(`${BASE}/challenges`).then(r => r.json())
 
-export const getChallenge = (id: string): Promise<Challenge> =>
-  fetch(`${BASE}/challenges/${id}`).then(r => r.json())
+export const getChallenge = (slug: string): Promise<Challenge> =>
+  fetch(`${BASE}/challenges/${slug}`).then(r => r.json())
 
-export const runChallenge = (id: string, code: string): Promise<Verdict[]> =>
-  fetch(`${BASE}/challenges/${id}/run`, {
+export const runChallenge = (slug: string, code: string): Promise<Verdict[]> =>
+  fetch(`${BASE}/challenges/${slug}/run`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ code }),
@@ -20,7 +20,7 @@ export interface TestCase {
 }
 
 export interface Challenge {
-  id: string
+  slug: string
   title: string
   difficulty: 'Easy' | 'Medium' | 'Hard'
   description: string

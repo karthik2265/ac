@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { listChallenges } from '@/lib/api'
 
-type Challenge = { id: string; title: string; difficulty: string }
+type Challenge = { slug: string; title: string; difficulty: string }
 
 const difficultyClass: Record<string, string> = {
   Easy:   'bg-green-100  text-green-800',
@@ -51,13 +51,13 @@ export default function ChallengeList() {
             <tbody>
               {challenges.map((c, i) => (
                 <tr
-                  key={c.id}
+                  key={c.slug}
                   className="border-t border-divider bg-surface hover:bg-section transition-colors"
                 >
                   <td className="px-4 py-3 text-muted">{i + 1}</td>
                   <td className="px-4 py-3">
                     <Link
-                      to={`/challenges/${c.id}`}
+                      to={`/challenges/${c.slug}`}
                       className="text-heading hover:underline font-medium"
                     >
                       {c.title}

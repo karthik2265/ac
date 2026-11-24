@@ -16,7 +16,7 @@ from alembic.config import Config
 
 from settings import settings
 
-TEST_DATABASE_URL = settings.database_url.replace("/ac", "/ac_test")
+TEST_DATABASE_URL = settings.asyncpg_database_url.replace("/ac", "/ac_test")
 
 
 @pytest.fixture(scope="session")

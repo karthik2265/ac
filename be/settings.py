@@ -9,5 +9,15 @@ class Settings(BaseSettings):
 
     model_config = {"env_file": ".env", "extra": "ignore"}
 
+    @property
+    def asyncpg_database_url(self) -> str:
+        # Neon (and other providers) give a plain postgresql:// URL;
+        # SQLAlchemy needs postgresql+asyncpg:// to pick the right driver.
+        # Also replace sslmode= with ssl= which is what asyncpg understands.
+        url = self.database_url.replace("postgresql://", "postgresql+asyncpg://", 1)
+        url = url.replace("sslmode=", "ssl=")
+        url = url.replace("&channel_binding=require", "").replace("?channel_binding=require&", "?")
+        return url
+
 
 settings = Settings()

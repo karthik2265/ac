@@ -130,16 +130,23 @@ export default function ChallengeDetail() {
     <div style={{ height: 'calc(100vh - 49px)' }} className="relative">
       {toast && <Toast message={toast} onDone={() => setToast(null)} />}
 
-      {/* Mobile / tablet — no editor */}
-      <div className="lg:hidden flex flex-col items-center justify-center h-full gap-4 px-8 text-center bg-page">
-        <svg className="w-12 h-12 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-        </svg>
-        <h2 className="text-lg font-semibold text-heading">Best on Desktop</h2>
-        <p className="text-muted text-sm max-w-xs">
-          The code editor requires a larger screen. Open this challenge on a desktop or laptop for the full experience.
-        </p>
-        <Link to="/" className="mt-2 text-sm text-accent hover:underline">Back to challenges</Link>
+      {/* Mobile / tablet — description only, no editor */}
+      <div className="lg:hidden overflow-y-auto h-full bg-surface">
+        <div className="max-w-2xl mx-auto px-5 py-8">
+          <h1 className="text-xl font-bold text-heading mb-2">{challenge.title}</h1>
+          <span className={`px-2 py-0.5 rounded text-xs font-medium ${difficultyClass[challenge.difficulty] ?? 'bg-section text-muted'}`}>
+            {challenge.difficulty}
+          </span>
+          <div className="mt-5 prose prose-sm max-w-none text-primary [&_code]:font-mono [&_code]:text-sm [&_pre]:bg-code [&_pre]:text-gray-200">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{challenge.description}</ReactMarkdown>
+          </div>
+          <div className="mt-8 rounded-lg border border-divider bg-section px-4 py-3 flex items-center gap-3 text-sm text-muted">
+            <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            Open on desktop to write and submit your solution.
+          </div>
+        </div>
       </div>
 
       {/* Desktop — full editor */}

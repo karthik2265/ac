@@ -1,5 +1,19 @@
 const BASE = '/api'
 
+export interface Me {
+  id: string
+  username: string
+  avatar_url: string | null
+  total_points: number
+  solved_slugs: string[]
+}
+
+export const getMe = (): Promise<Me | null> =>
+  fetch(`${BASE}/me`, { credentials: 'include' }).then(r => r.ok ? r.json() : null)
+
+export const logout = (): Promise<void> =>
+  fetch('/auth/logout', { method: 'POST', credentials: 'include' }).then(() => undefined)
+
 export const listChallenges = (): Promise<{ slug: string; title: string; difficulty: string }[]> =>
   fetch(`${BASE}/challenges`).then(r => r.json())
 

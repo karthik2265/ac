@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
 
 const difficultyClass: Record<string, string> = {
@@ -62,7 +62,9 @@ export default function Profile() {
             <tbody>
               {user.solved_challenges.map(c => (
                 <tr key={c.slug} className="border-t border-divider bg-surface hover:bg-section transition-colors">
-                  <td className="px-4 py-3 font-medium text-heading">{c.title}</td>
+                  <td className="px-4 py-3 font-medium">
+                    <Link to={`/challenges/${c.slug}`} className="text-heading hover:underline">{c.title}</Link>
+                  </td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-0.5 rounded text-xs font-medium ${difficultyClass[c.difficulty] ?? 'bg-section text-muted'}`}>
                       {c.difficulty}

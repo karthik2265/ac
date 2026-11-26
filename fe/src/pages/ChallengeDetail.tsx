@@ -91,10 +91,7 @@ export default function ChallengeDetail() {
     setSubmitting(true)
     setVerdicts(null)
     try {
-      const result = await runChallenge(slug, code)
-      // Handle both old bare-array shape and new { verdicts, completion } shape
-      const verdictList = Array.isArray(result) ? result : result.verdicts
-      const completion = Array.isArray(result) ? null : result.completion
+      const { verdicts: verdictList, completion } = await runChallenge(slug, code)
       setVerdicts(verdictList)
       if (completion?.is_new) {
         addPoints(completion.points_earned)
@@ -150,7 +147,7 @@ export default function ChallengeDetail() {
                 <div className="flex items-center px-4 py-2 bg-surface border-b border-divider shrink-0">
                   <span className="text-xs text-muted font-mono">solution.q</span>
                 </div>
-                <div className="flex-1 min-h-0 bg-white dark:bg-[#2D3748]">
+                <div className="flex-1 min-h-0">
                   <Editor
                     height="100%"
                     language="q"

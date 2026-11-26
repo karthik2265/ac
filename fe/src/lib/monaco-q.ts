@@ -67,7 +67,7 @@ export function registerQLanguage(monaco: Monaco) {
       { token: 'delimiter',  foreground: 'C8C8C8' },
       { token: 'identifier', foreground: 'C8C8C8' },
     ],
-    colors: { 'editor.background': '#2D3748' },
+    colors: {},
   })
 
   monaco.editor.defineTheme('q-light', {

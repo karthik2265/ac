@@ -39,8 +39,8 @@ export default function ChallengeList() {
       )}
 
       {challenges.length > 0 && (
-        <div className="rounded-lg border border-divider overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="rounded-lg border border-divider overflow-x-auto">
+          <table className="w-full text-sm min-w-[400px]">
             <thead>
               <tr className="bg-section text-heading text-left">
                 <th className="px-4 py-3 font-semibold">#</th>

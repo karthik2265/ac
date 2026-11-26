@@ -127,9 +127,23 @@ export default function ChallengeDetail() {
   }
 
   return (
-    <div style={{ height: 'calc(100vh - 49px)' }}>
+    <div style={{ height: 'calc(100vh - 49px)' }} className="relative">
       {toast && <Toast message={toast} onDone={() => setToast(null)} />}
-      <PanelGroup direction="horizontal" className="h-full">
+
+      {/* Mobile / tablet — no editor */}
+      <div className="lg:hidden flex flex-col items-center justify-center h-full gap-4 px-8 text-center bg-page">
+        <svg className="w-12 h-12 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        <h2 className="text-lg font-semibold text-heading">Best on Desktop</h2>
+        <p className="text-muted text-sm max-w-xs">
+          The code editor requires a larger screen. Open this challenge on a desktop or laptop for the full experience.
+        </p>
+        <Link to="/" className="mt-2 text-sm text-accent hover:underline">Back to challenges</Link>
+      </div>
+
+      {/* Desktop — full editor */}
+      <PanelGroup direction="horizontal" className="h-full hidden lg:flex">
 
         {/* ── Description ───────────────────────────────────── */}
         <Panel defaultSize={40} minSize={20}>

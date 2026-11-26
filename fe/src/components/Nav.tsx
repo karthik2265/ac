@@ -23,7 +23,7 @@ export function Nav() {
   }, [])
 
   return (
-    <header className="flex items-center justify-between px-6 py-3 bg-surface border-b border-divider">
+    <header className="flex items-center justify-between px-4 sm:px-6 py-3 bg-surface border-b border-divider">
       <Logo />
       <div className="flex items-center gap-3">
         {!loading && (

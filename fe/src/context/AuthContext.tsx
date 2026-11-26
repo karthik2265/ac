@@ -6,6 +6,7 @@ interface AuthContextValue {
   loading: boolean
   logout: () => Promise<void>
   addPoints: (points: number) => void
+  markSolved: (slug: string, title: string, difficulty: string, solutionCode: string) => void
 }
 
 const AuthContext = createContext<AuthContextValue>({
@@ -13,6 +14,7 @@ const AuthContext = createContext<AuthContextValue>({
   loading: true,
   logout: async () => {},
   addPoints: () => {},
+  markSolved: () => {},
 })
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -34,8 +36,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(u => u ? { ...u, total_points: u.total_points + points } : u)
   }
 
+  const markSolved = (slug: string, title: string, difficulty: string, solutionCode: string) => {
+    setUser(u => {
+      if (!u || u.solved_slugs.includes(slug)) return u
+      return {
+        ...u,
+        solved_slugs: [...u.solved_slugs, slug],
+        solved_challenges: [
+          { slug, title, difficulty, completed_at: new Date().toISOString(), solution_code: solutionCode },
+          ...u.solved_challenges,
+        ],
+      }
+    })
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, logout, addPoints }}>
+    <AuthContext.Provider value={{ user, loading, logout, addPoints, markSolved }}>
       {children}
     </AuthContext.Provider>
   )

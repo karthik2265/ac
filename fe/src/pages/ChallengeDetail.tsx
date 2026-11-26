@@ -60,8 +60,9 @@ function VerdictRow({ verdict, index }: { verdict: Verdict; index: number }) {
 
 export default function ChallengeDetail() {
   const { id: slug } = useParams<{ id: string }>()
-  const { addPoints, user } = useAuth()
+  const { addPoints, markSolved, user, loading: authLoading } = useAuth()
   const monacoRef = useRef<Monaco | null>(null)
+  const codeInitialized = useRef(false)
   const [challenge, setChallenge] = useState<Challenge | null>(null)
   const [notFound, setNotFound] = useState(false)
   const [code, setCode] = useState('')
@@ -81,17 +82,22 @@ export default function ChallengeDetail() {
 
   useEffect(() => {
     if (!slug) return
+    codeInitialized.current = false
     getChallenge(slug)
-      .then(c => {
-        setChallenge(c)
-        const past = user?.solved_challenges.find(s => s.slug === slug)
-        setCode(past?.solution_code ?? c.starter_code)
-      })
+      .then(c => setChallenge(c))
       .catch(() => setNotFound(true))
-  }, [slug, user])
+  }, [slug])
+
+  // Set initial editor code once both challenge and auth are ready
+  useEffect(() => {
+    if (!challenge || authLoading || codeInitialized.current) return
+    const past = user?.solved_challenges.find(s => s.slug === slug)
+    setCode(past?.solution_code ?? challenge.starter_code)
+    codeInitialized.current = true
+  }, [challenge, authLoading, user, slug])
 
   const handleSubmit = async () => {
-    if (!slug || submitting) return
+    if (!slug || submitting || !challenge) return
     setSubmitting(true)
     setVerdicts(null)
     try {
@@ -99,6 +105,7 @@ export default function ChallengeDetail() {
       setVerdicts(verdictList)
       if (completion?.is_new) {
         addPoints(completion.points_earned)
+        markSolved(slug, challenge.title, challenge.difficulty, code)
         setToast(`+${completion.points_earned} point${completion.points_earned !== 1 ? 's' : ''} earned!`)
       }
     } finally {

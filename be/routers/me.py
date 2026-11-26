@@ -17,6 +17,7 @@ class SolvedChallenge(BaseModel):
     title: str
     difficulty: str
     completed_at: datetime
+    solution_code: str | None
 
 
 class MeResponse(BaseModel):
@@ -34,7 +35,7 @@ async def get_me(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
-        select(Challenge.slug, Challenge.title, Challenge.difficulty, Challenge.points, Completion.completed_at)
+        select(Challenge.slug, Challenge.title, Challenge.difficulty, Challenge.points, Completion.completed_at, Completion.solution_code)
         .join(Completion, Completion.challenge_id == Challenge.id)
         .where(Completion.user_id == current_user.sub)
         .order_by(Completion.completed_at.desc())
@@ -53,6 +54,7 @@ async def get_me(
                 title=row.title,
                 difficulty=row.difficulty,
                 completed_at=row.completed_at,
+                solution_code=row.solution_code,
             )
             for row in rows
         ],

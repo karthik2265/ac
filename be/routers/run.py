@@ -60,7 +60,7 @@ async def run_challenge(
         existing_completion = existing.scalar_one_or_none()
 
         if existing_completion is None:
-            db.add(Completion(user_id=current_user.sub, challenge_id=challenge.id))
+            db.add(Completion(user_id=current_user.sub, challenge_id=challenge.id, solution_code=body.code))
             await db.commit()
             completion = {"points_earned": challenge.points, "is_new": True}
         else:

@@ -5,6 +5,7 @@ export interface SolvedChallenge {
   title: string
   difficulty: string
   completed_at: string
+  solution_code: string | null
 }
 
 export interface Me {

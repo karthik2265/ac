@@ -60,7 +60,7 @@ function VerdictRow({ verdict, index }: { verdict: Verdict; index: number }) {
 
 export default function ChallengeDetail() {
   const { id: slug } = useParams<{ id: string }>()
-  const { addPoints } = useAuth()
+  const { addPoints, user } = useAuth()
   const monacoRef = useRef<Monaco | null>(null)
   const [challenge, setChallenge] = useState<Challenge | null>(null)
   const [notFound, setNotFound] = useState(false)
@@ -82,9 +82,13 @@ export default function ChallengeDetail() {
   useEffect(() => {
     if (!slug) return
     getChallenge(slug)
-      .then(c => { setChallenge(c); setCode(c.starter_code) })
+      .then(c => {
+        setChallenge(c)
+        const past = user?.solved_challenges.find(s => s.slug === slug)
+        setCode(past?.solution_code ?? c.starter_code)
+      })
       .catch(() => setNotFound(true))
-  }, [slug])
+  }, [slug, user])
 
   const handleSubmit = async () => {
     if (!slug || submitting) return

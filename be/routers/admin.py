@@ -1,0 +1,80 @@
+from fastapi import APIRouter, Depends, Header, HTTPException
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from db.models import Challenge, TestCase
+from db.session import get_db
+from settings import settings
+
+router = APIRouter(prefix="/api/admin", tags=["admin"])
+
+
+def require_admin_key(x_admin_key: str | None = Header(default=None)) -> None:
+    if x_admin_key != settings.admin_api_key:
+        raise HTTPException(status_code=401, detail="Invalid or missing admin key")
+
+
+class TestCaseIn(BaseModel):
+    input: str
+    expected: str
+    hidden: bool
+    order_number: int
+
+
+class CreateChallengeIn(BaseModel):
+    slug: str
+    order_number: int
+    title: str
+    difficulty: str
+    description: str
+    starter_code: str
+    points: int
+    test_cases: list[TestCaseIn]
+
+
+@router.post("/challenges", status_code=201, dependencies=[Depends(require_admin_key)])
+async def create_challenge(body: CreateChallengeIn, db: AsyncSession = Depends(get_db)):
+    challenge = Challenge(
+        slug=body.slug,
+        order_number=body.order_number,
+        title=body.title,
+        difficulty=body.difficulty,
+        description=body.description,
+        starter_code=body.starter_code,
+        points=body.points,
+    )
+    db.add(challenge)
+    await db.flush()  # get challenge.id before inserting test cases
+
+    for tc in body.test_cases:
+        db.add(TestCase(
+            challenge_id=challenge.id,
+            input=tc.input,
+            expected=tc.expected,
+            hidden=tc.hidden,
+            order_number=tc.order_number,
+        ))
+
+    await db.commit()
+    return {"slug": challenge.slug}
+
+
+@router.post("/challenges/{slug}/test-cases", status_code=201, dependencies=[Depends(require_admin_key)])
+async def add_test_cases(slug: str, body: list[TestCaseIn], db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Challenge).where(Challenge.slug == slug))
+    challenge = result.scalar_one_or_none()
+    if challenge is None:
+        raise HTTPException(status_code=404, detail="Challenge not found")
+
+    for tc in body:
+        db.add(TestCase(
+            challenge_id=challenge.id,
+            input=tc.input,
+            expected=tc.expected,
+            hidden=tc.hidden,
+            order_number=tc.order_number,
+        ))
+
+    await db.commit()
+    return {"added": len(body)}

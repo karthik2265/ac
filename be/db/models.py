@@ -1,7 +1,7 @@
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Text, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Text, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -28,7 +28,7 @@ class Challenge(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     slug: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
-    order_number: Mapped[int] = mapped_column(Integer, unique=True, nullable=False)
+    order_number: Mapped[int] = mapped_column(Integer, unique=True, nullable=False, server_default=text("nextval('challenges_order_number_seq')"))
     title: Mapped[str] = mapped_column(Text, nullable=False)
     difficulty: Mapped[str] = mapped_column(Text, nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
@@ -48,7 +48,7 @@ class TestCase(Base):
     input: Mapped[str] = mapped_column(Text, nullable=False)
     expected: Mapped[str] = mapped_column(Text, nullable=False)
     hidden: Mapped[bool] = mapped_column(Boolean, nullable=False)
-    order_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    order_number: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("nextval('test_cases_order_number_seq')"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(UTC))
 
     challenge: Mapped["Challenge"] = relationship(back_populates="test_cases")

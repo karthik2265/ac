@@ -19,12 +19,12 @@ class TestCaseIn(BaseModel):
     input: str
     expected: str
     hidden: bool
-    order_number: int
+    order_number: int | None = None
 
 
 class CreateChallengeIn(BaseModel):
     slug: str
-    order_number: int
+    order_number: int | None = None
     title: str
     difficulty: str
     description: str
@@ -35,26 +35,31 @@ class CreateChallengeIn(BaseModel):
 
 @router.post("/challenges", status_code=201, dependencies=[Depends(require_admin_key)])
 async def create_challenge(body: CreateChallengeIn, db: AsyncSession = Depends(get_db)):
-    challenge = Challenge(
+    challenge_kwargs = dict(
         slug=body.slug,
-        order_number=body.order_number,
         title=body.title,
         difficulty=body.difficulty,
         description=body.description,
         starter_code=body.starter_code,
         points=body.points,
     )
+    if body.order_number is not None:
+        challenge_kwargs["order_number"] = body.order_number
+
+    challenge = Challenge(**challenge_kwargs)
     db.add(challenge)
     await db.flush()  # get challenge.id before inserting test cases
 
     for tc in body.test_cases:
-        db.add(TestCase(
+        tc_kwargs = dict(
             challenge_id=challenge.id,
             input=tc.input,
             expected=tc.expected,
             hidden=tc.hidden,
-            order_number=tc.order_number,
-        ))
+        )
+        if tc.order_number is not None:
+            tc_kwargs["order_number"] = tc.order_number
+        db.add(TestCase(**tc_kwargs))
 
     await db.commit()
     return {"slug": challenge.slug}
@@ -68,13 +73,15 @@ async def add_test_cases(slug: str, body: list[TestCaseIn], db: AsyncSession = D
         raise HTTPException(status_code=404, detail="Challenge not found")
 
     for tc in body:
-        db.add(TestCase(
+        tc_kwargs = dict(
             challenge_id=challenge.id,
             input=tc.input,
             expected=tc.expected,
             hidden=tc.hidden,
-            order_number=tc.order_number,
-        ))
+        )
+        if tc.order_number is not None:
+            tc_kwargs["order_number"] = tc.order_number
+        db.add(TestCase(**tc_kwargs))
 
     await db.commit()
     return {"added": len(body)}

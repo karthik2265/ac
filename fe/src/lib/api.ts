@@ -22,15 +22,26 @@ export const getMe = (): Promise<Me | null> =>
 export const logout = (): Promise<void> =>
   fetch('/auth/logout', { method: 'POST', credentials: 'include' }).then(() => undefined)
 
-export const listChallenges = (): Promise<{ slug: string; title: string; difficulty: string }[]> =>
-  fetch(`${BASE}/challenges`).then(r => r.json())
+export const listChallenges = (): Promise<{ slug: string; title: string; difficulty: string; solved?: boolean }[]> =>
+  fetch(`${BASE}/challenges`, { credentials: 'include' }).then(r => r.json())
 
 export const getChallenge = (slug: string): Promise<Challenge> =>
   fetch(`${BASE}/challenges/${slug}`).then(r => r.json())
 
-export const runChallenge = (slug: string, code: string): Promise<Verdict[]> =>
+export interface Completion {
+  points_earned: number
+  is_new: boolean
+}
+
+export interface RunResult {
+  verdicts: Verdict[]
+  completion: Completion | null
+}
+
+export const runChallenge = (slug: string, code: string): Promise<RunResult> =>
   fetch(`${BASE}/challenges/${slug}/run`, {
     method: 'POST',
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ code }),
   }).then(r => r.json())

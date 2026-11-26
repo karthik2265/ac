@@ -5,12 +5,14 @@ interface AuthContextValue {
   user: Me | null
   loading: boolean
   logout: () => Promise<void>
+  addPoints: (points: number) => void
 }
 
 const AuthContext = createContext<AuthContextValue>({
   user: null,
   loading: true,
   logout: async () => {},
+  addPoints: () => {},
 })
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -28,8 +30,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null)
   }
 
+  const addPoints = (points: number) => {
+    setUser(u => u ? { ...u, total_points: u.total_points + points } : u)
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, logout }}>
+    <AuthContext.Provider value={{ user, loading, logout, addPoints }}>
       {children}
     </AuthContext.Provider>
   )

@@ -7,6 +7,8 @@ import remarkGfm from 'remark-gfm'
 import { registerQLanguage } from '@/lib/monaco-q'
 import { getChallenge, runChallenge } from '@/lib/api'
 import type { Challenge, Verdict } from '@/lib/api'
+import { useAuth } from '@/context/AuthContext'
+import { Toast } from '@/components/Toast'
 
 const difficultyClass: Record<string, string> = {
   Easy:   'bg-green-100  text-green-800',
@@ -58,12 +60,14 @@ function VerdictRow({ verdict, index }: { verdict: Verdict; index: number }) {
 
 export default function ChallengeDetail() {
   const { id: slug } = useParams<{ id: string }>()
+  const { addPoints } = useAuth()
   const monacoRef = useRef<Monaco | null>(null)
   const [challenge, setChallenge] = useState<Challenge | null>(null)
   const [notFound, setNotFound] = useState(false)
   const [code, setCode] = useState('')
   const [verdicts, setVerdicts] = useState<Verdict[] | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [toast, setToast] = useState<string | null>(null)
 
   useEffect(() => {
     const syncTheme = () => {
@@ -87,8 +91,15 @@ export default function ChallengeDetail() {
     setSubmitting(true)
     setVerdicts(null)
     try {
-      const results = await runChallenge(slug, code)
-      setVerdicts(results)
+      const result = await runChallenge(slug, code)
+      // Handle both old bare-array shape and new { verdicts, completion } shape
+      const verdictList = Array.isArray(result) ? result : result.verdicts
+      const completion = Array.isArray(result) ? null : result.completion
+      setVerdicts(verdictList)
+      if (completion?.is_new) {
+        addPoints(completion.points_earned)
+        setToast(`+${completion.points_earned} point${completion.points_earned !== 1 ? 's' : ''} earned!`)
+      }
     } finally {
       setSubmitting(false)
     }
@@ -109,6 +120,7 @@ export default function ChallengeDetail() {
 
   return (
     <div style={{ height: 'calc(100vh - 49px)' }}>
+      {toast && <Toast message={toast} onDone={() => setToast(null)} />}
       <PanelGroup direction="horizontal" className="h-full">
 
         {/* ── Description ───────────────────────────────────── */}

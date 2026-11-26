@@ -1,3 +1,4 @@
+import { useState, useRef, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Logo } from '@/components/Logo'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -6,8 +7,20 @@ import { useAuth } from '@/context/AuthContext'
 export function Nav() {
   const { user, loading, logout } = useAuth()
   const location = useLocation()
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
 
-  const loginUrl = `/auth/github?next=${encodeURIComponent(location.pathname)}`
+  const loginUrl = `/auth/github?next=${encodeURIComponent(window.location.origin + location.pathname)}`
+
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClick)
+    return () => document.removeEventListener('mousedown', handleClick)
+  }, [])
 
   return (
     <header className="flex items-center justify-between px-6 py-3 bg-surface border-b border-divider">
@@ -15,25 +28,41 @@ export function Nav() {
       <div className="flex items-center gap-3">
         {!loading && (
           user ? (
-            <div className="flex items-center gap-3">
-              {user.avatar_url && (
-                <Link to="/profile">
-                  <img
-                    src={user.avatar_url}
-                    alt={user.username}
-                    className="w-7 h-7 rounded-full hover:opacity-80 transition-opacity"
-                  />
-                </Link>
-              )}
-              <span className="text-sm font-medium text-heading">
-                {user.total_points} pts
-              </span>
+            <div className="relative" ref={ref}>
               <button
-                onClick={logout}
-                className="text-sm text-muted hover:text-heading transition-colors"
+                onClick={() => setOpen(o => !o)}
+                className="flex items-center gap-2 hover:opacity-80 transition-opacity"
               >
-                Logout
+                {user.avatar_url
+                  ? <img src={user.avatar_url} alt={user.username} className="w-7 h-7 rounded-full" />
+                  : <div className="w-7 h-7 rounded-full bg-accent" />
+                }
+                <span className="text-sm font-semibold text-heading">{user.total_points}</span>
+                <svg
+                  className={`w-3 h-3 text-muted transition-transform ${open ? 'rotate-180' : ''}`}
+                  viewBox="0 0 20 20" fill="currentColor"
+                >
+                  <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+                </svg>
               </button>
+
+              {open && (
+                <div className="absolute right-0 mt-2 w-44 rounded-lg border border-divider bg-surface shadow-lg z-50 py-1 text-sm">
+                  <Link
+                    to="/profile"
+                    onClick={() => setOpen(false)}
+                    className="block px-4 py-2 text-heading hover:bg-section transition-colors"
+                  >
+                    Profile
+                  </Link>
+                  <button
+                    onClick={() => { setOpen(false); logout() }}
+                    className="w-full text-left px-4 py-2 text-heading hover:bg-section transition-colors"
+                  >
+                    Logout
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <a

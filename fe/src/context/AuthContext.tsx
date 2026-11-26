@@ -21,7 +21,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     getMe()
-      .then(setUser)
+      .then(user => setUser(user))
       .finally(() => setLoading(false))
   }, [])
 

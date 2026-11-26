@@ -22,6 +22,15 @@ class TestCaseIn(BaseModel):
     order_number: int | None = None
 
 
+class UpdateChallengeIn(BaseModel):
+    title: str | None = None
+    difficulty: str | None = None
+    description: str | None = None
+    starter_code: str | None = None
+    points: int | None = None
+    order_number: int | None = None
+
+
 class CreateChallengeIn(BaseModel):
     slug: str
     order_number: int | None = None
@@ -60,6 +69,20 @@ async def create_challenge(body: CreateChallengeIn, db: AsyncSession = Depends(g
         if tc.order_number is not None:
             tc_kwargs["order_number"] = tc.order_number
         db.add(TestCase(**tc_kwargs))
+
+    await db.commit()
+    return {"slug": challenge.slug}
+
+
+@router.patch("/challenges/{slug}", dependencies=[Depends(require_admin_key)])
+async def update_challenge(slug: str, body: UpdateChallengeIn, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Challenge).where(Challenge.slug == slug))
+    challenge = result.scalar_one_or_none()
+    if challenge is None:
+        raise HTTPException(status_code=404, detail="Challenge not found")
+
+    for field, value in body.model_dump(exclude_none=True).items():
+        setattr(challenge, field, value)
 
     await db.commit()
     return {"slug": challenge.slug}

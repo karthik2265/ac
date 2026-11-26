@@ -4,7 +4,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from db.models import Challenge as ChallengeModel
+from auth import TokenData, get_optional_user
+from db.models import Challenge as ChallengeModel, Completion
 from db.session import get_db
 
 router = APIRouter(prefix="/api/challenges", tags=["challenges"])
@@ -29,16 +30,28 @@ class ChallengeSummaryOut(BaseModel):
     slug: str
     title: str
     difficulty: str
+    solved: bool
 
 
 @router.get("", response_model=list[ChallengeSummaryOut])
-async def list_challenges(db: AsyncSession = Depends(get_db)):
-    result = await db.execute(
+async def list_challenges(
+    db: AsyncSession = Depends(get_db),
+    current_user: TokenData | None = Depends(get_optional_user),
+):
+    challenges = (await db.execute(
         select(ChallengeModel).order_by(ChallengeModel.order_number)
-    )
+    )).scalars().all()
+
+    solved_ids: set = set()
+    if current_user:
+        rows = await db.execute(
+            select(Completion.challenge_id).where(Completion.user_id == current_user.sub)
+        )
+        solved_ids = {r for r in rows.scalars()}
+
     return [
-        ChallengeSummaryOut(slug=c.slug, title=c.title, difficulty=c.difficulty)
-        for c in result.scalars()
+        ChallengeSummaryOut(slug=c.slug, title=c.title, difficulty=c.difficulty, solved=c.id in solved_ids)
+        for c in challenges
     ]
 
 

@@ -1,11 +1,19 @@
 const BASE = '/api'
 
+export interface SolvedChallenge {
+  slug: string
+  title: string
+  difficulty: string
+  completed_at: string
+}
+
 export interface Me {
   id: string
   username: string
   avatar_url: string | null
   total_points: number
   solved_slugs: string[]
+  solved_challenges: SolvedChallenge[]
 }
 
 export const getMe = (): Promise<Me | null> =>

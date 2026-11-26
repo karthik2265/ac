@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router-dom'
 import ChallengeList from '@/pages/ChallengeList'
 import ChallengeDetail from '@/pages/ChallengeDetail'
+import Profile from '@/pages/Profile'
 import { Nav } from '@/components/Nav'
 import { GuestBanner } from '@/components/GuestBanner'
 import { AuthProvider } from '@/context/AuthContext'
@@ -15,6 +16,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<ChallengeList />} />
             <Route path="/challenges/:id" element={<ChallengeDetail />} />
+            <Route path="/profile" element={<Profile />} />
           </Routes>
         </main>
       </div>

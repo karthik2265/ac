@@ -27,7 +27,7 @@ const builtins = [
 ]
 
 export function registerQLanguage(monaco: Monaco) {
-  if (!monaco.languages.getLanguages().some(l => l.id === 'q')) {
+  if (!monaco.languages.getLanguages().some((l: { id: string }) => l.id === 'q')) {
     monaco.languages.register({ id: 'q' })
     monaco.languages.setMonarchTokensProvider('q', {
       keywords,

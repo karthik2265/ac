@@ -183,7 +183,7 @@ export default function ChallengeDetail() {
                   <Editor
                     height="100%"
                     language="q"
-                    theme={theme === 'dark' ? 'q-dark' : 'q-light'}
+
                     value={code}
                     onChange={v => setCode(v ?? '')}
                     beforeMount={registerQLanguage}

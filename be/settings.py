@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     github_client_secret: str = ""
     jwt_secret: str = "dev-secret-change-in-production!!"
     admin_api_key: str = "dev-admin-key"
+    allowed_origins: str = "http://localhost:5173"
 
     model_config = {"env_file": ".env", "extra": "ignore"}
 
